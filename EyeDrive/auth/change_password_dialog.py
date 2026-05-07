@@ -4,6 +4,7 @@ from PySide2.QtWidgets import (
 )
 from PySide2.QtCore import Qt
 from database import UserDAO
+from ui_theme import BG, PRIMARY, title_qss
 
 
 class ChangePasswordDialog(QDialog):
@@ -18,29 +19,10 @@ class ChangePasswordDialog(QDialog):
         self.user_id = user_id
         self.require_old = require_old
         self.setWindowTitle("修改密码")
-        self.setFixedSize(380, 380 if require_old else 320)
+        self.resize(430, 420 if require_old else 360)
+        self.setMinimumSize(400, 390 if require_old else 340)
         self.setStyleSheet(
-            """
-            QDialog { background-color: #f5f7fb; }
-            QLineEdit {
-                background: white;
-                border: 1px solid #dadce0;
-                border-radius: 4px;
-                padding: 8px 10px;
-                font-size: 14px;
-            }
-            QLineEdit:focus { border: 1px solid #1a73e8; }
-            QPushButton#primary {
-                background-color: #1a73e8;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                padding: 10px;
-                font-size: 14px;
-                font-weight: bold;
-            }
-            QPushButton#primary:hover { background-color: #1557b0; }
-            """
+            f"QDialog {{ background-color: {BG}; }}"
         )
         self._build_ui()
 
@@ -51,7 +33,7 @@ class ChangePasswordDialog(QDialog):
 
         title = QLabel("修改密码")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("font-size: 18px; font-weight: bold; color: #1a73e8;")
+        title.setStyleSheet(f"{title_qss(20)} color: {PRIMARY};")
         layout.addWidget(title)
 
         if not self.require_old:
@@ -81,6 +63,7 @@ class ChangePasswordDialog(QDialog):
 
         self.submit_btn = QPushButton("确 认")
         self.submit_btn.setObjectName("primary")
+        self.submit_btn.setMinimumHeight(42)
         self.submit_btn.clicked.connect(self.on_submit)
         layout.addWidget(self.submit_btn)
 

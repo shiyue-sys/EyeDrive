@@ -8,7 +8,7 @@
 from datetime import datetime, timedelta
 from PySide2.QtWidgets import (
     QLabel, QPushButton, QHBoxLayout, QVBoxLayout, QWidget,
-    QTabWidget, QTableWidget, QTableWidgetItem, QHeaderView,
+    QTabWidget, QTableWidget, QTableWidgetItem,
     QComboBox, QGridLayout, QMessageBox, QSizePolicy,
 )
 from PySide2.QtCore import Qt
@@ -30,6 +30,9 @@ matplotlib.rcParams["axes.unicode_minus"] = False
 
 from .base_page import BasePage
 from database import SessionDAO
+from ui_theme import (
+    MUTED, button_qss, card_qss, polish_table, fit_table_columns, title_qss,
+)
 
 
 # =====================================================================
@@ -39,16 +42,14 @@ class SummaryCard(QWidget):
     def __init__(self, icon, title, color="#1a73e8", parent=None):
         super().__init__(parent)
         self.color = color
-        self.setStyleSheet(
-            f"QWidget {{ background: white; border-radius: 8px; "
-            f"border: 1px solid #e5e7eb; }}"
-        )
+        self.setStyleSheet(card_qss())
+        self.setMinimumHeight(86)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 12, 16, 12)
         layout.setSpacing(4)
 
         title_label = QLabel(f"{icon}  {title}")
-        title_label.setStyleSheet("color: #6b7280; font-size: 13px; border: none;")
+        title_label.setStyleSheet(f"color: {MUTED}; font-size: 13px; border: none;")
         layout.addWidget(title_label)
 
         self.value_label = QLabel("0")
@@ -76,31 +77,20 @@ class HistoryPage(BasePage):
         # 顶部标题 + 筛选
         head = QHBoxLayout()
         title = QLabel("📊 历史记录")
-        title.setStyleSheet("font-size: 22px; font-weight: bold; color: #1f2937;")
+        title.setStyleSheet(title_qss())
         head.addWidget(title)
         head.addStretch()
 
         head.addWidget(QLabel("时间范围："))
         self.range_combo = QComboBox()
         self.range_combo.addItems(["最近 7 天", "最近 30 天", "最近 90 天", "全部"])
-        self.range_combo.setStyleSheet(
-            "QComboBox { padding: 6px 10px; border: 1px solid #d1d5db; "
-            "border-radius: 4px; background: white; }"
-        )
+        self.range_combo.setMinimumWidth(130)
         self.range_combo.currentIndexChanged.connect(self.refresh)
         head.addWidget(self.range_combo)
 
         self.refresh_btn = QPushButton("🔄 刷新")
         self.refresh_btn.setCursor(Qt.PointingHandCursor)
-        self.refresh_btn.setStyleSheet(
-            """
-            QPushButton {
-                background: #1a73e8; color: white; border: none;
-                border-radius: 4px; padding: 6px 14px; font-size: 13px;
-            }
-            QPushButton:hover { background: #1557b0; }
-            """
-        )
+        self.refresh_btn.setStyleSheet(button_qss())
         self.refresh_btn.clicked.connect(self.refresh)
         head.addWidget(self.refresh_btn)
 
@@ -141,17 +131,6 @@ class HistoryPage(BasePage):
 
         # Tab：图表 / 会话表
         self.tab = QTabWidget()
-        self.tab.setStyleSheet(
-            """
-            QTabWidget::pane { border: 1px solid #e5e7eb; border-radius: 8px; background: white; }
-            QTabBar::tab {
-                background: #f3f4f6; padding: 8px 18px; margin-right: 2px;
-                border-top-left-radius: 6px; border-top-right-radius: 6px;
-                font-size: 13px; color: #4b5563;
-            }
-            QTabBar::tab:selected { background: white; color: #1a73e8; font-weight: bold; }
-            """
-        )
 
         # ----- 图表 Tab -----
         self.chart_widget = QWidget()
@@ -170,20 +149,12 @@ class HistoryPage(BasePage):
             "ID", "开始时间", "结束时间", "时长(秒)", "来源",
             "眨眼", "哈欠", "点头", "手机/喝水/吸烟", "疲劳"
         ])
-        self.table.horizontalHeader().setStretchLastSection(True)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-        self.table.horizontalHeader().setStyleSheet(
-            "QHeaderView::section { background: #f3f4f6; color: #4b5563; "
-            "padding: 6px; border: none; border-bottom: 1px solid #e5e7eb; }"
+        polish_table(self.table, row_height=42)
+        fit_table_columns(
+            self.table,
+            stretch_columns=[1, 2, 4, 8],
+            fixed_columns={0: 58, 3: 88, 5: 70, 6: 70, 7: 70, 9: 76},
         )
-        self.table.setStyleSheet(
-            "QTableWidget { background: white; border: none; gridline-color: #f3f4f6; }"
-            "QTableWidget::item { padding: 6px; }"
-            "QTableWidget::item:selected { background: #dbeafe; color: #1a73e8; }"
-        )
-        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
-        self.table.setSelectionBehavior(QTableWidget.SelectRows)
-        self.table.setAlternatingRowColors(True)
         self.tab.addTab(self.table, "📋  会话明细")
 
         self._main_layout.addWidget(self.tab, 1)
@@ -324,15 +295,8 @@ class HistoryPage(BasePage):
     # ---------- 导出 ----------
     def _style_export_btn(self, btn, color, hover):
         btn.setCursor(Qt.PointingHandCursor)
-        btn.setStyleSheet(
-            f"""
-            QPushButton {{
-                background: {color}; color: white; border: none;
-                border-radius: 4px; padding: 6px 14px; font-size: 13px;
-            }}
-            QPushButton:hover {{ background: {hover}; }}
-            """
-        )
+        btn.setMinimumWidth(92)
+        btn.setStyleSheet(button_qss(color, hover))
 
     def _on_export(self, fmt):
         import os, time

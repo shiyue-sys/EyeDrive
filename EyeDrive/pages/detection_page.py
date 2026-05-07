@@ -17,6 +17,10 @@ from PySide2.QtWidgets import (
 
 from .base_page import BasePage
 from database import SessionDAO, get_config
+from ui_theme import (
+    BORDER, DANGER, MUTED, SURFACE, TEXT,
+    button_qss, card_qss, title_qss,
+)
 
 # ---- 检测阈值（从 config.json 读取） ----
 _cfg = get_config().get("detection", {})
@@ -113,22 +117,19 @@ class DetectionThread(QThread):
 class StatCard(QWidget):
     def __init__(self, icon, title, parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background: white; border-radius: 8px; "
-            "border: 1px solid #e5e7eb; }"
-        )
+        self.setStyleSheet(card_qss())
         self.setFixedHeight(82)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(14, 8, 14, 8)
         layout.setSpacing(2)
 
         title_label = QLabel(f"{icon}  {title}")
-        title_label.setStyleSheet("color: #6b7280; font-size: 12px; border: none;")
+        title_label.setStyleSheet(f"color: {MUTED}; font-size: 12px; border: none;")
         layout.addWidget(title_label)
 
         self.value_label = QLabel("0")
         self.value_label.setStyleSheet(
-            "color: #1f2937; font-size: 24px; font-weight: bold; border: none;"
+            f"color: {TEXT}; font-size: 24px; font-weight: bold; border: none;"
         )
         layout.addWidget(self.value_label)
 
@@ -150,7 +151,7 @@ class StatusCard(QWidget):
         layout.setSpacing(2)
 
         title_label = QLabel(f"{icon}  {title}")
-        title_label.setStyleSheet("color: #6b7280; font-size: 12px; border: none;")
+        title_label.setStyleSheet(f"color: {MUTED}; font-size: 12px; border: none;")
         layout.addWidget(title_label)
 
         self.status_label = QLabel("未检测")
@@ -162,8 +163,7 @@ class StatusCard(QWidget):
 
     def _update_style(self, border_color):
         self.setStyleSheet(
-            f"QWidget {{ background: white; border-radius: 8px; "
-            f"border: 1px solid {border_color}; }}"
+            card_qss(border_color)
         )
 
     def _update_color(self, color, text):
@@ -234,12 +234,12 @@ class DetectionPage(BasePage):
     def _build_ui(self):
         title_row = QHBoxLayout()
         title = QLabel("📹 实时检测")
-        title.setStyleSheet("font-size: 22px; font-weight: bold; color: #1f2937;")
+        title.setStyleSheet(title_qss())
         title_row.addWidget(title)
         title_row.addStretch()
 
         self.session_status_label = QLabel("● 未开始")
-        self.session_status_label.setStyleSheet("color: #9ca3af; font-size: 13px;")
+        self.session_status_label.setStyleSheet(f"color: {MUTED}; font-size: 13px;")
         title_row.addWidget(self.session_status_label)
 
         self._main_layout.addLayout(title_row)
@@ -256,8 +256,8 @@ class DetectionPage(BasePage):
         self.video_label.setMinimumSize(640, 480)
         self.video_label.setAlignment(Qt.AlignCenter)
         self.video_label.setStyleSheet(
-            "background: #1f2937; color: #9ca3af; "
-            "border-radius: 8px; font-size: 16px;"
+            f"background: #020617; color: {MUTED}; "
+            f"border-radius: 8px; font-size: 16px; border: 1px solid {BORDER};"
         )
         self.video_label.setText("点击下方按钮开始检测")
         self.video_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -299,9 +299,9 @@ class DetectionPage(BasePage):
         self.fatigue_label = QLabel("😊  清醒")
         self.fatigue_label.setAlignment(Qt.AlignCenter)
         self.fatigue_label.setStyleSheet(
-            "background: #ecfdf5; color: #059669; font-size: 22px; "
+            "background: #06281f; color: #20e3b2; font-size: 22px; "
             "font-weight: bold; padding: 16px; border-radius: 8px; "
-            "border: 2px solid #10b981;"
+            "border: 2px solid #20e3b2;"
         )
         self.fatigue_label.setMinimumHeight(70)
         right.addWidget(self.fatigue_label)
@@ -332,14 +332,14 @@ class DetectionPage(BasePage):
 
         # 日志区
         log_label = QLabel("📋  事件日志")
-        log_label.setStyleSheet("font-size: 13px; font-weight: bold; color: #374151;")
+        log_label.setStyleSheet(f"font-size: 13px; font-weight: bold; color: {TEXT};")
         right.addWidget(log_label)
         self.log_view = QPlainTextEdit()
         self.log_view.setReadOnly(True)
         self.log_view.setMaximumHeight(160)
         self.log_view.setStyleSheet(
-            "background: white; border: 1px solid #e5e7eb; "
-            "border-radius: 6px; font-family: Consolas; font-size: 12px;"
+            f"background: {SURFACE}; border: 1px solid {BORDER}; "
+            f"border-radius: 6px; font-family: Consolas; font-size: 12px; color: {TEXT};"
         )
         right.addWidget(self.log_view)
 
@@ -348,15 +348,7 @@ class DetectionPage(BasePage):
 
     def _style_button(self, btn, color, hover):
         btn.setStyleSheet(
-            f"""
-            QPushButton {{
-                background: {color}; color: white; border: none;
-                border-radius: 6px; padding: 10px 18px;
-                font-size: 14px; font-weight: bold;
-            }}
-            QPushButton:hover {{ background: {hover}; }}
-            QPushButton:disabled {{ background: #d1d5db; color: #6b7280; }}
-            """
+            button_qss(color, hover)
         )
 
     # ---------- 操作 ----------
@@ -384,7 +376,7 @@ class DetectionPage(BasePage):
         self.video_source_type = source_type
         self.video_source_detail = source_detail
         self.session_status_label.setText("● 检测中")
-        self.session_status_label.setStyleSheet("color: #ef4444; font-size: 13px;")
+        self.session_status_label.setStyleSheet(f"color: {DANGER}; font-size: 13px;")
         self.start_camera_btn.setEnabled(False)
         self.open_file_btn.setEnabled(False)
         self.stop_btn.setEnabled(True)
@@ -424,7 +416,7 @@ class DetectionPage(BasePage):
         self.open_file_btn.setEnabled(True)
         self.stop_btn.setEnabled(False)
         self.session_status_label.setText("● 已结束")
-        self.session_status_label.setStyleSheet("color: #9ca3af; font-size: 13px;")
+        self.session_status_label.setStyleSheet(f"color: {MUTED}; font-size: 13px;")
 
     def _finalize_session(self):
         """结束会话：更新数据库统计"""
@@ -567,17 +559,17 @@ class DetectionPage(BasePage):
             self.current_fatigue = "疲劳"
             self.fatigue_label.setText("😴  疲劳警告")
             self.fatigue_label.setStyleSheet(
-                "background: #fee2e2; color: #dc2626; font-size: 22px; "
+                "background: #2a0712; color: #ff4d6d; font-size: 22px; "
                 "font-weight: bold; padding: 16px; border-radius: 8px; "
-                "border: 2px solid #ef4444;"
+                "border: 2px solid #ff4d6d;"
             )
         else:
             self.current_fatigue = "清醒"
             self.fatigue_label.setText("😊  清醒")
             self.fatigue_label.setStyleSheet(
-                "background: #ecfdf5; color: #059669; font-size: 22px; "
+                "background: #06281f; color: #20e3b2; font-size: 22px; "
                 "font-weight: bold; padding: 16px; border-radius: 8px; "
-                "border: 2px solid #10b981;"
+                "border: 2px solid #20e3b2;"
             )
 
     def _save_event(self, event_type, details=None):
@@ -607,9 +599,9 @@ class DetectionPage(BasePage):
         self.fps_card.set_value("0.0")
         self.fatigue_label.setText("😊  清醒")
         self.fatigue_label.setStyleSheet(
-            "background: #ecfdf5; color: #059669; font-size: 22px; "
+            "background: #06281f; color: #20e3b2; font-size: 22px; "
             "font-weight: bold; padding: 16px; border-radius: 8px; "
-            "border: 2px solid #10b981;"
+            "border: 2px solid #20e3b2;"
         )
         self.log_view.clear()
 

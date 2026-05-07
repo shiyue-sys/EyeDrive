@@ -10,6 +10,7 @@ from database import UserDAO
 from .session import set_current_user
 from .register_dialog import RegisterDialog
 from .change_password_dialog import ChangePasswordDialog
+from ui_theme import BG, PRIMARY, card_qss, link_button_qss, subtitle_qss, title_qss
 
 
 class LoginWindow(QDialog):
@@ -21,50 +22,22 @@ class LoginWindow(QDialog):
         super().__init__(parent)
         self.logged_in_user = None
         self.setWindowTitle("EyeDrive - 登录")
-        self.setFixedSize(400, 460)
+        self.resize(460, 520)
+        self.setMinimumSize(420, 500)
         self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
         self._build_ui()
 
     def _build_ui(self):
-        # 整体样式
         self.setStyleSheet(
-            """
-            QDialog { background-color: #f5f7fb; }
-            QLabel#title { font-size: 22px; font-weight: bold; color: #1a73e8; }
-            QLabel#subtitle { color: #5f6368; font-size: 12px; }
-            QLineEdit {
-                background: white;
-                border: 1px solid #dadce0;
-                border-radius: 4px;
-                padding: 8px 10px;
-                font-size: 14px;
-            }
-            QLineEdit:focus { border: 1px solid #1a73e8; }
-            QPushButton#primary {
-                background-color: #1a73e8;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                padding: 10px;
-                font-size: 14px;
-                font-weight: bold;
-            }
-            QPushButton#primary:hover { background-color: #1557b0; }
-            QPushButton#secondary {
-                background: transparent;
-                color: #1a73e8;
-                border: none;
-                font-size: 13px;
-            }
-            QPushButton#secondary:hover { color: #1557b0; text-decoration: underline; }
-            """
+            f"QDialog {{ background-color: {BG}; }}"
+            f"QLabel#title {{ {title_qss(26)} color: {PRIMARY}; }}"
+            f"QLabel#subtitle {{ {subtitle_qss()} }}"
         )
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(40, 30, 40, 30)
-        layout.setSpacing(15)
+        layout.setContentsMargins(28, 28, 28, 28)
+        layout.setSpacing(16)
 
-        # 标题
         title = QLabel("EyeDrive")
         title.setObjectName("title")
         title.setAlignment(Qt.AlignCenter)
@@ -75,40 +48,48 @@ class LoginWindow(QDialog):
         subtitle.setAlignment(Qt.AlignCenter)
         layout.addWidget(subtitle)
 
-        layout.addSpacing(20)
+        layout.addSpacing(8)
 
-        # 用户名
-        layout.addWidget(QLabel("用户名"))
+        form_card = QWidget()
+        form_card.setStyleSheet(card_qss())
+        form = QVBoxLayout(form_card)
+        form.setContentsMargins(26, 24, 26, 24)
+        form.setSpacing(12)
+
+        form.addWidget(QLabel("用户名"))
         self.username_input = QLineEdit()
         self.username_input.setPlaceholderText("请输入用户名")
-        layout.addWidget(self.username_input)
+        self.username_input.setMinimumHeight(40)
+        form.addWidget(self.username_input)
 
-        # 密码
-        layout.addWidget(QLabel("密码"))
+        form.addWidget(QLabel("密码"))
         self.password_input = QLineEdit()
         self.password_input.setPlaceholderText("请输入密码")
         self.password_input.setEchoMode(QLineEdit.Password)
-        layout.addWidget(self.password_input)
+        self.password_input.setMinimumHeight(40)
+        form.addWidget(self.password_input)
 
-        layout.addSpacing(10)
+        form.addSpacing(8)
 
-        # 登录按钮
         self.login_btn = QPushButton("登 录")
         self.login_btn.setObjectName("primary")
+        self.login_btn.setMinimumHeight(42)
         self.login_btn.clicked.connect(self.on_login)
-        layout.addWidget(self.login_btn)
+        form.addWidget(self.login_btn)
 
-        # 注册链接
         register_layout = QHBoxLayout()
         register_layout.addStretch()
         register_layout.addWidget(QLabel("还没有账号？"))
         self.register_btn = QPushButton("立即注册")
-        self.register_btn.setObjectName("secondary")
+        self.register_btn.setObjectName("link")
+        self.register_btn.setStyleSheet(link_button_qss())
         self.register_btn.setCursor(Qt.PointingHandCursor)
         self.register_btn.clicked.connect(self.on_register)
         register_layout.addWidget(self.register_btn)
         register_layout.addStretch()
-        layout.addLayout(register_layout)
+        form.addLayout(register_layout)
+
+        layout.addWidget(form_card)
 
         layout.addStretch()
 

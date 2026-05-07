@@ -3,7 +3,7 @@ import os
 import time
 from PySide2.QtWidgets import (
     QLabel, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGridLayout,
-    QTabWidget, QTableWidget, QTableWidgetItem, QHeaderView, QMessageBox,
+    QTabWidget, QTableWidget, QTableWidgetItem, QMessageBox,
     QComboBox, QFileDialog,
 )
 from PySide2.QtCore import Qt
@@ -11,22 +11,23 @@ from PySide2.QtGui import QColor, QBrush
 
 from .base_page import BasePage
 from database import UserDAO, SessionDAO
+from ui_theme import (
+    MUTED, button_qss, card_qss, fit_table_columns, polish_table, title_qss,
+)
 
 
 # ----- 卡片 -----
 class SummaryCard(QWidget):
     def __init__(self, icon, title, color="#1a73e8", parent=None):
         super().__init__(parent)
-        self.setStyleSheet(
-            "QWidget { background: white; border-radius: 8px; "
-            "border: 1px solid #e5e7eb; }"
-        )
+        self.setStyleSheet(card_qss())
+        self.setMinimumHeight(86)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 12, 16, 12)
         layout.setSpacing(4)
 
         title_label = QLabel(f"{icon}  {title}")
-        title_label.setStyleSheet("color: #6b7280; font-size: 13px; border: none;")
+        title_label.setStyleSheet(f"color: {MUTED}; font-size: 13px; border: none;")
         layout.addWidget(title_label)
 
         self.value_label = QLabel("0")
@@ -52,36 +53,20 @@ class AdminDashboardPage(BasePage):
         # 顶部
         head = QHBoxLayout()
         title = QLabel("📈 全员数据")
-        title.setStyleSheet("font-size: 22px; font-weight: bold; color: #1f2937;")
+        title.setStyleSheet(title_qss())
         head.addWidget(title)
         head.addStretch()
 
         self.refresh_btn = QPushButton("🔄 刷新")
         self.refresh_btn.setCursor(Qt.PointingHandCursor)
-        self.refresh_btn.setStyleSheet(
-            """
-            QPushButton {
-                background: #1a73e8; color: white; border: none;
-                border-radius: 4px; padding: 6px 14px; font-size: 13px;
-            }
-            QPushButton:hover { background: #1557b0; }
-            """
-        )
+        self.refresh_btn.setStyleSheet(button_qss())
         self.refresh_btn.clicked.connect(self.refresh)
         head.addWidget(self.refresh_btn)
 
         # 导出
         self.export_btn = QPushButton("📊 导出全员 Excel")
         self.export_btn.setCursor(Qt.PointingHandCursor)
-        self.export_btn.setStyleSheet(
-            """
-            QPushButton {
-                background: #10b981; color: white; border: none;
-                border-radius: 4px; padding: 6px 14px; font-size: 13px;
-            }
-            QPushButton:hover { background: #059669; }
-            """
-        )
+        self.export_btn.setStyleSheet(button_qss("#10b981", "#059669"))
         self.export_btn.clicked.connect(self._on_export_excel)
         head.addWidget(self.export_btn)
 
@@ -111,17 +96,6 @@ class AdminDashboardPage(BasePage):
 
         # Tab：会话列表 / 用户排行
         self.tab = QTabWidget()
-        self.tab.setStyleSheet(
-            """
-            QTabWidget::pane { border: 1px solid #e5e7eb; border-radius: 8px; background: white; }
-            QTabBar::tab {
-                background: #f3f4f6; padding: 8px 18px; margin-right: 2px;
-                border-top-left-radius: 6px; border-top-right-radius: 6px;
-                font-size: 13px; color: #4b5563;
-            }
-            QTabBar::tab:selected { background: white; color: #1a73e8; font-weight: bold; }
-            """
-        )
 
         # ---- 全员会话 ----
         self.session_table = QTableWidget()
@@ -130,18 +104,12 @@ class AdminDashboardPage(BasePage):
             "会话ID", "用户名", "昵称", "开始时间", "时长(秒)", "来源",
             "眨眼", "哈欠", "点头", "手机/喝水/吸烟", "疲劳"
         ])
-        self.session_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-        self.session_table.horizontalHeader().setStyleSheet(
-            "QHeaderView::section { background: #f3f4f6; color: #4b5563; "
-            "padding: 6px; border: none; border-bottom: 1px solid #e5e7eb; }"
+        polish_table(self.session_table, row_height=42)
+        fit_table_columns(
+            self.session_table,
+            stretch_columns=[1, 2, 3, 5, 9],
+            fixed_columns={0: 72, 4: 86, 6: 70, 7: 70, 8: 70, 10: 76},
         )
-        self.session_table.setStyleSheet(
-            "QTableWidget { background: white; border: none; gridline-color: #f3f4f6; }"
-            "QTableWidget::item { padding: 6px; }"
-        )
-        self.session_table.setEditTriggers(QTableWidget.NoEditTriggers)
-        self.session_table.setSelectionBehavior(QTableWidget.SelectRows)
-        self.session_table.setAlternatingRowColors(True)
         self.tab.addTab(self.session_table, "📋  全员会话")
 
         # ---- 用户排行 ----
@@ -156,10 +124,7 @@ class AdminDashboardPage(BasePage):
         self.rank_combo.addItem("按疲劳次数（多→少）", "fatigue")
         self.rank_combo.addItem("按分心次数（多→少）", "distract")
         self.rank_combo.addItem("按总检测时长（多→少）", "duration")
-        self.rank_combo.setStyleSheet(
-            "QComboBox { background: white; border: 1px solid #d1d5db; "
-            "border-radius: 4px; padding: 6px 10px; }"
-        )
+        self.rank_combo.setMinimumWidth(190)
         self.rank_combo.currentIndexChanged.connect(self._update_rank_table)
         rank_head.addWidget(self.rank_combo)
         rank_head.addStretch()
@@ -171,18 +136,12 @@ class AdminDashboardPage(BasePage):
             "排名", "用户名", "昵称", "检测次数", "总时长(分)",
             "疲劳次数", "分心总数", "高风险标记"
         ])
-        self.rank_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-        self.rank_table.horizontalHeader().setStyleSheet(
-            "QHeaderView::section { background: #f3f4f6; color: #4b5563; "
-            "padding: 6px; border: none; border-bottom: 1px solid #e5e7eb; }"
+        polish_table(self.rank_table, row_height=42)
+        fit_table_columns(
+            self.rank_table,
+            stretch_columns=[1, 2, 7],
+            fixed_columns={0: 64, 3: 90, 4: 96, 5: 82, 6: 90},
         )
-        self.rank_table.setStyleSheet(
-            "QTableWidget { background: white; border: none; gridline-color: #f3f4f6; }"
-            "QTableWidget::item { padding: 6px; }"
-        )
-        self.rank_table.setEditTriggers(QTableWidget.NoEditTriggers)
-        self.rank_table.setSelectionBehavior(QTableWidget.SelectRows)
-        self.rank_table.setAlternatingRowColors(True)
         rank_layout.addWidget(self.rank_table, 1)
 
         self.tab.addTab(self.rank_widget, "🏆  用户排行")

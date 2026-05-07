@@ -1,7 +1,7 @@
 """用户管理页面（阶段 6 完整版）"""
 from PySide2.QtWidgets import (
     QLabel, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QLineEdit,
-    QTableWidget, QTableWidgetItem, QHeaderView, QMessageBox, QComboBox,
+    QTableWidget, QTableWidgetItem, QMessageBox, QComboBox,
     QFrame,
 )
 from PySide2.QtCore import Qt
@@ -12,6 +12,10 @@ from .admin_dialogs import (
     CreateUserDialog, EditUserDialog, AdminResetPasswordDialog,
 )
 from database import UserDAO
+from ui_theme import (
+    MUTED, SLATE, SLATE_HOVER,
+    button_qss, fit_table_columns, mini_button_qss, polish_table, title_qss,
+)
 
 
 class AdminUserPage(BasePage):
@@ -26,7 +30,7 @@ class AdminUserPage(BasePage):
         # 标题 + 工具栏
         head_row = QHBoxLayout()
         title = QLabel("👥 用户管理")
-        title.setStyleSheet("font-size: 22px; font-weight: bold; color: #1f2937;")
+        title.setStyleSheet(title_qss())
         head_row.addWidget(title)
         head_row.addStretch()
 
@@ -34,11 +38,6 @@ class AdminUserPage(BasePage):
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("用户名 / 昵称 / 邮箱")
         self.search_input.setFixedWidth(220)
-        self.search_input.setStyleSheet(
-            "QLineEdit { background: white; border: 1px solid #d1d5db; "
-            "border-radius: 4px; padding: 6px 10px; }"
-            "QLineEdit:focus { border: 1px solid #1a73e8; }"
-        )
         self.search_input.textChanged.connect(self.refresh)
         head_row.addWidget(self.search_input)
 
@@ -47,26 +46,14 @@ class AdminUserPage(BasePage):
         self.role_combo.addItem("全部", None)
         self.role_combo.addItem("管理员", "admin")
         self.role_combo.addItem("普通用户", "user")
-        self.role_combo.setStyleSheet(
-            "QComboBox { background: white; border: 1px solid #d1d5db; "
-            "border-radius: 4px; padding: 6px 10px; }"
-        )
+        self.role_combo.setMinimumWidth(112)
         self.role_combo.currentIndexChanged.connect(self.refresh)
         head_row.addWidget(self.role_combo)
 
         # 创建用户按钮
         self.create_btn = QPushButton("➕  创建用户")
         self.create_btn.setCursor(Qt.PointingHandCursor)
-        self.create_btn.setStyleSheet(
-            """
-            QPushButton {
-                background: #1a73e8; color: white; border: none;
-                border-radius: 4px; padding: 8px 16px;
-                font-size: 13px; font-weight: bold;
-            }
-            QPushButton:hover { background: #1557b0; }
-            """
-        )
+        self.create_btn.setStyleSheet(button_qss())
         self.create_btn.clicked.connect(self._on_create_user)
         head_row.addWidget(self.create_btn)
 
@@ -74,7 +61,7 @@ class AdminUserPage(BasePage):
 
         # 提示信息
         self.info_label = QLabel("")
-        self.info_label.setStyleSheet("color: #6b7280; font-size: 12px;")
+        self.info_label.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
         self._main_layout.addWidget(self.info_label)
 
         # 用户表格
@@ -84,35 +71,12 @@ class AdminUserPage(BasePage):
             "ID", "用户名", "昵称", "邮箱", "角色", "状态",
             "最后登录", "注册时间", "操作"
         ])
-        # 默认让所有列内容自适应，但操作列固定宽度
-        header = self.table.horizontalHeader()
-        header.setStretchLastSection(False)
-        header.setSectionResizeMode(QHeaderView.Interactive)
-        header.setSectionResizeMode(8, QHeaderView.Fixed)
-        # 设置每列的合适宽度
-        self.table.setColumnWidth(0, 50)    # ID
-        self.table.setColumnWidth(1, 100)   # 用户名
-        self.table.setColumnWidth(2, 100)   # 昵称
-        self.table.setColumnWidth(3, 160)   # 邮箱
-        self.table.setColumnWidth(4, 80)    # 角色
-        self.table.setColumnWidth(5, 60)    # 状态
-        self.table.setColumnWidth(6, 130)   # 最后登录
-        self.table.setColumnWidth(7, 130)   # 注册时间
-        self.table.setColumnWidth(8, 280)   # 操作（4 个按钮）
-        self.table.horizontalHeader().setStyleSheet(
-            "QHeaderView::section { background: #f3f4f6; color: #4b5563; "
-            "padding: 8px; border: none; border-bottom: 1px solid #e5e7eb; }"
+        polish_table(self.table, row_height=52, stretch_last=False)
+        fit_table_columns(
+            self.table,
+            stretch_columns=[3],
+            fixed_columns={0: 54, 1: 110, 2: 110, 4: 86, 5: 72, 6: 140, 7: 140, 8: 330},
         )
-        self.table.setStyleSheet(
-            "QTableWidget { background: white; border: 1px solid #e5e7eb; "
-            "border-radius: 8px; gridline-color: #f3f4f6; }"
-            "QTableWidget::item { padding: 6px; }"
-            "QTableWidget::item:selected { background: #dbeafe; color: #1a73e8; }"
-        )
-        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
-        self.table.setSelectionBehavior(QTableWidget.SelectRows)
-        self.table.setAlternatingRowColors(True)
-        self.table.verticalHeader().setDefaultSectionSize(48)
         self._main_layout.addWidget(self.table, 1)
 
     # ---------- 数据 ----------
@@ -176,25 +140,29 @@ class AdminUserPage(BasePage):
 
         edit_btn = QPushButton("编辑")
         self._mini_btn(edit_btn, "#1a73e8", "#1557b0")
+        edit_btn.setMinimumWidth(52)
         edit_btn.clicked.connect(lambda *args, uu=u: self._on_edit(uu))
         op_layout.addWidget(edit_btn)
 
         reset_btn = QPushButton("重置密码")
         self._mini_btn(reset_btn, "#f59e0b", "#d97706")
+        reset_btn.setMinimumWidth(76)
         reset_btn.clicked.connect(lambda *args, uu=u: self._on_reset(uu))
         op_layout.addWidget(reset_btn)
 
         if u.get("is_active"):
             toggle_btn = QPushButton("禁用")
-            self._mini_btn(toggle_btn, "#6b7280", "#4b5563")
+            self._mini_btn(toggle_btn, SLATE, SLATE_HOVER)
         else:
             toggle_btn = QPushButton("启用")
             self._mini_btn(toggle_btn, "#10b981", "#059669")
+        toggle_btn.setMinimumWidth(52)
         toggle_btn.clicked.connect(lambda *args, uu=u: self._on_toggle_active(uu))
         op_layout.addWidget(toggle_btn)
 
         del_btn = QPushButton("删除")
         self._mini_btn(del_btn, "#ef4444", "#dc2626")
+        del_btn.setMinimumWidth(52)
         del_btn.clicked.connect(lambda *args, uu=u: self._on_delete(uu))
         op_layout.addWidget(del_btn)
 
@@ -202,16 +170,7 @@ class AdminUserPage(BasePage):
 
     def _mini_btn(self, btn, color, hover):
         btn.setCursor(Qt.PointingHandCursor)
-        btn.setStyleSheet(
-            f"""
-            QPushButton {{
-                background: {color}; color: white; border: none;
-                border-radius: 4px; padding: 5px 10px; font-size: 12px;
-            }}
-            QPushButton:hover {{ background: {hover}; }}
-            QPushButton:disabled {{ background: #d1d5db; color: #6b7280; }}
-            """
-        )
+        btn.setStyleSheet(mini_button_qss(color, hover))
 
     # ---------- 操作回调 ----------
     def _on_create_user(self):

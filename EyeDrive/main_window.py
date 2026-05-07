@@ -12,6 +12,7 @@ from pages import (
     DetectionPage, HistoryPage, ProfilePage,
     AdminUserPage, AdminDashboardPage, AboutPage,
 )
+from ui_theme import BG
 
 
 class MainWindow(QMainWindow):
@@ -25,8 +26,8 @@ class MainWindow(QMainWindow):
         self.pages = {}  # key -> page widget
 
         self.setWindowTitle("EyeDrive - 驾驶员安全检测系统")
-        self.resize(1200, 760)
-        self.setMinimumSize(1000, 640)
+        self.resize(1320, 820)
+        self.setMinimumSize(1180, 720)
 
         self._build_ui()
         # 默认显示第一个页面
@@ -57,7 +58,7 @@ class MainWindow(QMainWindow):
 
         # 中央 QStackedWidget 多页面切换
         self.stack = QStackedWidget()
-        self.stack.setStyleSheet("background: #f5f7fb;")
+        self.stack.setStyleSheet(f"background: {BG};")
         right_layout.addWidget(self.stack)
 
         # 注册所有页面

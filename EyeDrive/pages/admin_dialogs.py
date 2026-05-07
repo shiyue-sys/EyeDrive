@@ -6,25 +6,26 @@ from PySide2.QtWidgets import (
 )
 from PySide2.QtCore import Qt
 from database import UserDAO
+from ui_theme import BG, BORDER, MUTED, PRIMARY, PRIMARY_HOVER, SLATE, SURFACE
 
 
-_DIALOG_QSS = """
-QDialog { background: #f5f7fb; }
-QLineEdit, QComboBox {
-    background: white; border: 1px solid #dadce0;
-    border-radius: 4px; padding: 8px 10px; font-size: 14px;
-}
-QLineEdit:focus { border: 1px solid #1a73e8; }
-QComboBox::drop-down { border: none; width: 22px; }
-QPushButton#primary {
-    background: #1a73e8; color: white; border: none;
-    border-radius: 4px; padding: 10px; font-size: 14px; font-weight: bold;
-}
-QPushButton#primary:hover { background: #1557b0; }
-QPushButton#secondary {
-    background: white; color: #4b5563; border: 1px solid #d1d5db;
-    border-radius: 4px; padding: 10px; font-size: 14px;
-}
+_DIALOG_QSS = f"""
+QDialog {{ background: {BG}; }}
+QLineEdit, QComboBox {{
+    background: {SURFACE}; border: 1px solid {BORDER};
+    border-radius: 6px; padding: 8px 10px; font-size: 14px;
+}}
+QLineEdit:focus {{ border: 1px solid {PRIMARY}; }}
+QComboBox::drop-down {{ border: none; width: 22px; }}
+QPushButton#primary {{
+    background: {PRIMARY}; color: white; border: none;
+    border-radius: 6px; padding: 10px; font-size: 14px; font-weight: bold;
+}}
+QPushButton#primary:hover {{ background: {PRIMARY_HOVER}; }}
+QPushButton#secondary {{
+    background: {SURFACE}; color: {SLATE}; border: 1px solid {BORDER};
+    border-radius: 6px; padding: 10px; font-size: 14px;
+}}
 """
 
 
@@ -36,7 +37,8 @@ class CreateUserDialog(QDialog):
         super().__init__(parent)
         self.created_user_id = None
         self.setWindowTitle("创建新用户")
-        self.setFixedSize(420, 480)
+        self.resize(460, 540)
+        self.setMinimumSize(430, 510)
         self.setStyleSheet(_DIALOG_QSS)
         self._build_ui()
 
@@ -47,7 +49,7 @@ class CreateUserDialog(QDialog):
 
         title = QLabel("创建新用户")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("font-size: 18px; font-weight: bold; color: #1a73e8;")
+        title.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {PRIMARY};")
         layout.addWidget(title)
         layout.addSpacing(10)
 
@@ -135,7 +137,8 @@ class EditUserDialog(QDialog):
         self.user = user
         self.current_admin_id = current_admin_id
         self.setWindowTitle(f"编辑用户：{user.get('username')}")
-        self.setFixedSize(420, 380)
+        self.resize(460, 430)
+        self.setMinimumSize(430, 400)
         self.setStyleSheet(_DIALOG_QSS)
         self._build_ui()
 
@@ -146,7 +149,7 @@ class EditUserDialog(QDialog):
 
         title = QLabel(f"编辑用户：{self.user.get('username')}")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("font-size: 18px; font-weight: bold; color: #1a73e8;")
+        title.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {PRIMARY};")
         layout.addWidget(title)
         layout.addSpacing(10)
 
@@ -227,7 +230,8 @@ class AdminResetPasswordDialog(QDialog):
         super().__init__(parent)
         self.user = user
         self.setWindowTitle(f"重置密码：{user.get('username')}")
-        self.setFixedSize(380, 280)
+        self.resize(430, 330)
+        self.setMinimumSize(400, 310)
         self.setStyleSheet(_DIALOG_QSS)
         self._build_ui()
 
@@ -238,7 +242,7 @@ class AdminResetPasswordDialog(QDialog):
 
         title = QLabel("重置用户密码")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("font-size: 18px; font-weight: bold; color: #1a73e8;")
+        title.setStyleSheet(f"font-size: 18px; font-weight: bold; color: {PRIMARY};")
         layout.addWidget(title)
 
         info = QLabel(
@@ -247,7 +251,7 @@ class AdminResetPasswordDialog(QDialog):
         )
         info.setTextFormat(Qt.RichText)
         info.setWordWrap(True)
-        info.setStyleSheet("color: #6b7280; font-size: 12px;")
+        info.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
         layout.addWidget(info)
 
         layout.addSpacing(10)

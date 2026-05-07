@@ -5,6 +5,7 @@ from PySide2.QtWidgets import (
 )
 from PySide2.QtCore import Qt
 from database import UserDAO
+from ui_theme import BG, PRIMARY, title_qss
 
 
 class RegisterDialog(QDialog):
@@ -14,29 +15,10 @@ class RegisterDialog(QDialog):
         super().__init__(parent)
         self.created_username = None
         self.setWindowTitle("用户注册")
-        self.setFixedSize(380, 420)
+        self.resize(430, 480)
+        self.setMinimumSize(400, 460)
         self.setStyleSheet(
-            """
-            QDialog { background-color: #f5f7fb; }
-            QLineEdit {
-                background: white;
-                border: 1px solid #dadce0;
-                border-radius: 4px;
-                padding: 8px 10px;
-                font-size: 14px;
-            }
-            QLineEdit:focus { border: 1px solid #1a73e8; }
-            QPushButton#primary {
-                background-color: #1a73e8;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                padding: 10px;
-                font-size: 14px;
-                font-weight: bold;
-            }
-            QPushButton#primary:hover { background-color: #1557b0; }
-            """
+            f"QDialog {{ background-color: {BG}; }}"
         )
         self._build_ui()
 
@@ -47,7 +29,7 @@ class RegisterDialog(QDialog):
 
         title = QLabel("创建新账号")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("font-size: 18px; font-weight: bold; color: #1a73e8;")
+        title.setStyleSheet(f"{title_qss(20)} color: {PRIMARY};")
         layout.addWidget(title)
         layout.addSpacing(10)
 
@@ -74,6 +56,7 @@ class RegisterDialog(QDialog):
 
         self.submit_btn = QPushButton("注 册")
         self.submit_btn.setObjectName("primary")
+        self.submit_btn.setMinimumHeight(42)
         self.submit_btn.clicked.connect(self.on_submit)
         layout.addWidget(self.submit_btn)
 

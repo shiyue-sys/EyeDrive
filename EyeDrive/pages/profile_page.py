@@ -22,6 +22,10 @@ from auth.change_password_dialog import ChangePasswordDialog
 from auth import session as auth_session
 from database import UserDAO, SessionDAO
 from utils.exporter import export_excel, export_pdf
+from ui_theme import (
+    BG, BORDER, MUTED, PRIMARY, SURFACE, TEXT,
+    button_qss, card_qss, outline_button_qss, title_qss, subtitle_qss,
+)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 AVATAR_DIR = BASE_DIR / "avatars"
@@ -36,25 +40,10 @@ class EditProfileDialog(QDialog):
         super().__init__(parent)
         self.user = user
         self.setWindowTitle("编辑资料")
-        self.setFixedSize(380, 300)
+        self.resize(430, 350)
+        self.setMinimumSize(400, 330)
         self.setStyleSheet(
-            """
-            QDialog { background: #f5f7fb; }
-            QLineEdit {
-                background: white; border: 1px solid #dadce0;
-                border-radius: 4px; padding: 8px 10px; font-size: 14px;
-            }
-            QLineEdit:focus { border: 1px solid #1a73e8; }
-            QPushButton#primary {
-                background: #1a73e8; color: white; border: none;
-                border-radius: 4px; padding: 10px; font-size: 14px; font-weight: bold;
-            }
-            QPushButton#primary:hover { background: #1557b0; }
-            QPushButton#secondary {
-                background: white; color: #4b5563; border: 1px solid #d1d5db;
-                border-radius: 4px; padding: 10px; font-size: 14px;
-            }
-            """
+            f"QDialog {{ background: {BG}; }}"
         )
         self._build_ui()
 
@@ -65,7 +54,7 @@ class EditProfileDialog(QDialog):
 
         title = QLabel("编辑资料")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("font-size: 18px; font-weight: bold; color: #1a73e8;")
+        title.setStyleSheet(f"{title_qss(20)} color: {PRIMARY};")
         layout.addWidget(title)
         layout.addSpacing(10)
 
@@ -120,18 +109,16 @@ class ProfilePage(BasePage):
     def _build_ui(self):
         # 标题
         title = QLabel("👤 个人资料")
-        title.setStyleSheet("font-size: 22px; font-weight: bold; color: #1f2937;")
+        title.setStyleSheet(title_qss())
         self._main_layout.addWidget(title)
 
         subtitle = QLabel("管理您的账号信息与导出检测报告")
-        subtitle.setStyleSheet("color: #6b7280; font-size: 13px;")
+        subtitle.setStyleSheet(subtitle_qss())
         self._main_layout.addWidget(subtitle)
 
         # 主卡片：头像 + 信息
         card = QWidget()
-        card.setStyleSheet(
-            "background: white; border-radius: 8px; border: 1px solid #e5e7eb;"
-        )
+        card.setStyleSheet(card_qss())
         card_layout = QHBoxLayout(card)
         card_layout.setContentsMargins(28, 24, 28, 24)
         card_layout.setSpacing(28)
@@ -143,23 +130,15 @@ class ProfilePage(BasePage):
         self.avatar_label.setFixedSize(120, 120)
         self.avatar_label.setAlignment(Qt.AlignCenter)
         self.avatar_label.setStyleSheet(
-            "background: #f3f4f6; border-radius: 60px; "
-            "border: 2px solid #e5e7eb; font-size: 48px; color: #9ca3af;"
+            f"background: #08111f; border-radius: 60px; "
+            f"border: 2px solid {BORDER}; font-size: 48px; color: {MUTED};"
         )
         self._refresh_avatar()
         avatar_box.addWidget(self.avatar_label, 0, Qt.AlignCenter)
 
         upload_btn = QPushButton("📷  上传头像")
         upload_btn.setCursor(Qt.PointingHandCursor)
-        upload_btn.setStyleSheet(
-            """
-            QPushButton {
-                background: white; color: #1a73e8; border: 1px solid #1a73e8;
-                border-radius: 4px; padding: 6px 12px; font-size: 12px;
-            }
-            QPushButton:hover { background: #eff6ff; }
-            """
-        )
+        upload_btn.setStyleSheet(outline_button_qss())
         upload_btn.clicked.connect(self._on_upload_avatar)
         avatar_box.addWidget(upload_btn, 0, Qt.AlignCenter)
         card_layout.addLayout(avatar_box)
@@ -171,9 +150,9 @@ class ProfilePage(BasePage):
 
         def add_row(row, key, value):
             k = QLabel(key)
-            k.setStyleSheet("color: #6b7280; font-size: 13px; border: none;")
+            k.setStyleSheet(f"color: {MUTED}; font-size: 13px; border: none;")
             v = QLabel(str(value) if value else "—")
-            v.setStyleSheet("color: #1f2937; font-size: 14px; font-weight: 500; border: none;")
+            v.setStyleSheet(f"color: {TEXT}; font-size: 14px; font-weight: 500; border: none;")
             v.setWordWrap(True)
             info_grid.addWidget(k, row, 0)
             info_grid.addWidget(v, row, 1)
@@ -208,7 +187,7 @@ class ProfilePage(BasePage):
         # 分隔
         sep = QFrame()
         sep.setFrameShape(QFrame.VLine)
-        sep.setStyleSheet("color: #e5e7eb;")
+        sep.setStyleSheet(f"color: {BORDER};")
         btn_row.addWidget(sep)
 
         self.export_excel_btn = QPushButton("📊  导出 Excel 报告")
@@ -227,15 +206,7 @@ class ProfilePage(BasePage):
 
     def _style_btn(self, btn, color, hover):
         btn.setCursor(Qt.PointingHandCursor)
-        btn.setStyleSheet(
-            f"""
-            QPushButton {{
-                background: {color}; color: white; border: none;
-                border-radius: 4px; padding: 10px 20px; font-size: 14px;
-            }}
-            QPushButton:hover {{ background: {hover}; }}
-            """
-        )
+        btn.setStyleSheet(button_qss(color, hover))
 
     # ---------- 头像 ----------
     def _refresh_avatar(self):
@@ -247,16 +218,16 @@ class ProfilePage(BasePage):
             # 圆形遮罩（简单做法：直接显示方形也行）
             self.avatar_label.setPixmap(pix)
             self.avatar_label.setStyleSheet(
-                "background: white; border-radius: 60px; "
-                "border: 2px solid #e5e7eb;"
+                f"background: {SURFACE}; border-radius: 60px; "
+                f"border: 2px solid {BORDER};"
             )
         else:
             # 显示首字母
             text = (self.user.get("nickname") or self.user.get("username") or "?")[0].upper()
             self.avatar_label.setText(text)
             self.avatar_label.setStyleSheet(
-                "background: #1a73e8; color: white; border-radius: 60px; "
-                "border: 2px solid #e5e7eb; font-size: 48px; font-weight: bold;"
+                f"background: {PRIMARY}; color: white; border-radius: 60px; "
+                f"border: 2px solid {BORDER}; font-size: 48px; font-weight: bold;"
             )
 
     def _on_upload_avatar(self):

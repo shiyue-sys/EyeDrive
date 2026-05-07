@@ -1,5 +1,6 @@
 """所有页面的基类"""
 from PySide2.QtWidgets import QWidget, QVBoxLayout
+from ui_theme import BG
 
 
 class BasePage(QWidget):
@@ -10,10 +11,10 @@ class BasePage(QWidget):
     def __init__(self, user=None, parent=None):
         super().__init__(parent)
         self.user = user
-        self.setStyleSheet("background: #f5f7fb;")
+        self.setStyleSheet(f"background: {BG};")
         self._main_layout = QVBoxLayout(self)
-        self._main_layout.setContentsMargins(24, 20, 24, 20)
-        self._main_layout.setSpacing(16)
+        self._main_layout.setContentsMargins(28, 22, 28, 22)
+        self._main_layout.setSpacing(18)
 
     def on_show(self):
         """页面被切换显示时调用，子类可重写以刷新数据"""

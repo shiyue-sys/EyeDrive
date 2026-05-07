@@ -13,24 +13,24 @@ class SidebarButton(QPushButton):
         self.setText(f"  {icon_text}   {label}")
         self.setCheckable(True)
         self.setCursor(Qt.PointingHandCursor)
-        self.setMinimumHeight(44)
+        self.setMinimumHeight(46)
         self.setStyleSheet(
             """
             QPushButton {
                 background: transparent;
-                color: #d1d5db;
+                color: #cbd5e1;
                 border: none;
                 border-radius: 6px;
-                padding: 8px 12px;
+                padding: 9px 14px;
                 text-align: left;
                 font-size: 14px;
             }
             QPushButton:hover {
-                background: #2d3748;
+                background: #0b1b31;
                 color: #ffffff;
             }
             QPushButton:checked {
-                background: #1a73e8;
+                background: #2563eb;
                 color: white;
                 font-weight: bold;
             }
@@ -47,8 +47,8 @@ class Sidebar(QWidget):
         super().__init__(parent)
         self.user = user
         self.buttons = {}
-        self.setFixedWidth(220)
-        self.setStyleSheet("background: #1f2937;")
+        self.setFixedWidth(232)
+        self.setStyleSheet("background: #020617;")
         self._build_ui()
 
     def _build_ui(self):
@@ -59,12 +59,12 @@ class Sidebar(QWidget):
         # Logo / 标题
         logo = QLabel("👁  EyeDrive")
         logo.setStyleSheet(
-            "color: #ffffff; font-size: 20px; font-weight: bold; padding: 8px 12px;"
+            "color: #ffffff; font-size: 21px; font-weight: bold; padding: 8px 12px;"
         )
         layout.addWidget(logo)
 
         subtitle = QLabel("驾驶员安全检测系统")
-        subtitle.setStyleSheet("color: #9ca3af; font-size: 11px; padding: 0 12px;")
+        subtitle.setStyleSheet("color: #94a3b8; font-size: 12px; padding: 0 12px;")
         layout.addWidget(subtitle)
 
         layout.addSpacing(20)
@@ -72,7 +72,7 @@ class Sidebar(QWidget):
         # 分隔线
         line = QFrame()
         line.setFrameShape(QFrame.HLine)
-        line.setStyleSheet("color: #374151; background: #374151; max-height: 1px;")
+        line.setStyleSheet("color: #123b63; background: #123b63; max-height: 1px;")
         layout.addWidget(line)
 
         layout.addSpacing(10)
@@ -87,7 +87,7 @@ class Sidebar(QWidget):
             layout.addSpacing(10)
             admin_label = QLabel("管理员")
             admin_label.setStyleSheet(
-                "color: #6b7280; font-size: 11px; padding: 4px 12px; "
+                "color: #718096; font-size: 11px; padding: 4px 12px; "
                 "letter-spacing: 1px; text-transform: uppercase;"
             )
             layout.addWidget(admin_label)
@@ -100,7 +100,7 @@ class Sidebar(QWidget):
         # 关于
         line2 = QFrame()
         line2.setFrameShape(QFrame.HLine)
-        line2.setStyleSheet("color: #374151; background: #374151; max-height: 1px;")
+        line2.setStyleSheet("color: #123b63; background: #123b63; max-height: 1px;")
         layout.addWidget(line2)
         self._add_button("about", "ℹ️", "关于")
 

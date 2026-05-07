@@ -61,8 +61,10 @@ def main():
     # 全局字体（让 emoji 在 Win 上能正常显示）
     try:
         from PySide2.QtGui import QFont
+        from ui_theme import app_stylesheet
         font = QFont("Microsoft YaHei UI", 9)
         app.setFont(font)
+        app.setStyleSheet(app_stylesheet())
     except Exception:
         pass
 
