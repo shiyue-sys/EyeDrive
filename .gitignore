@@ -1,0 +1,54 @@
+# Python cache and build output
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# IDE and OS metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets and machine-specific configuration
+EyeDrive/config.json
+*.env
+.env.*
+
+# Runtime/generated user data
+EyeDrive/avatars/
+test_analysis_output/
+driving_report_*.csv
+driving_report_*.json
+*_analysis/
+charts_*/
+analysis_*/
+EyeDrive_报告_*.xlsx
+EyeDrive_报告_*.pdf
+EyeDrive_全员报告_*.xlsx
+
+# Generated training files with machine-specific absolute paths
+EyeDrive/training/vocdata_train_abs.txt
+EyeDrive/training/vocdata_val_abs.txt
+EyeDrive/training/vocdata_eyedrive.yaml
+
+# Large ML model artifacts.
+# Use Git LFS or external release storage if these need to be shared.
+EyeDrive/weights/*.pt
+EyeDrive/weights/*.dat
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak

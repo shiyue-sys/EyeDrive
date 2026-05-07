@@ -1,0 +1,10 @@
+# 阶段 1 新增依赖（在原项目依赖之外）
+mysql-connector-python>=8.0.32
+bcrypt>=4.0.1
+
+# 后续阶段会用到（先列出）：
+reportlab>=4.0
+openpyxl>=3.1
+pandas>=2.0
+matplotlib>=3.7
+pyinstaller>=5.13

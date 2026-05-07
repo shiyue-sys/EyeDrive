@@ -1,0 +1,23 @@
+{
+  "_comment": "EyeDrive application config template. Copy this file to config.json and fill in your local MySQL password before running.",
+  "database": {
+    "host": "localhost",
+    "port": 3306,
+    "user": "root",
+    "password": "CHANGE_ME",
+    "database": "eyedrive",
+    "charset": "utf8mb4"
+  },
+  "app": {
+    "default_admin_username": "admin",
+    "default_admin_password": "admin123",
+    "default_admin_must_change_password": true,
+    "session_timeout_minutes": 0
+  },
+  "detection": {
+    "eye_ar_thresh": 0.25,
+    "eye_ar_consec_frames": 1,
+    "mar_thresh": 0.65,
+    "mouth_ar_consec_frames": 3
+  }
+}

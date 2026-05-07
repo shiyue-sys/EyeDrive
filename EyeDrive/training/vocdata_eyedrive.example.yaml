@@ -1,0 +1,9 @@
+train: /path/to/generated/vocdata_train_abs.txt
+val: /path/to/generated/vocdata_val_abs.txt
+
+nc: 4
+names:
+  0: face
+  1: smoke
+  2: phone
+  3: drink
