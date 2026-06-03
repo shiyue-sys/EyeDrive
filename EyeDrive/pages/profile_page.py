@@ -21,15 +21,20 @@ from .base_page import BasePage
 from auth.change_password_dialog import ChangePasswordDialog
 from auth import session as auth_session
 from database import UserDAO, SessionDAO
-from utils.exporter import export_excel, export_pdf
+from services.exporter import export_excel, export_pdf
 from ui_theme import (
     BG, BORDER, MUTED, PRIMARY, SURFACE, TEXT,
     button_qss, card_qss, outline_button_qss, title_qss, subtitle_qss,
 )
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-AVATAR_DIR = BASE_DIR / "avatars"
-AVATAR_DIR.mkdir(exist_ok=True)
+# 兼容打包：头像永远存放在 .exe 旁边的可写目录
+try:
+    from paths import avatars_dir
+    AVATAR_DIR = avatars_dir()
+except ImportError:
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    AVATAR_DIR = BASE_DIR / "avatars"
+    AVATAR_DIR.mkdir(exist_ok=True)
 
 
 # =====================================================================

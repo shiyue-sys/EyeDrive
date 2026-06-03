@@ -5,8 +5,13 @@ from pathlib import Path
 import mysql.connector
 from mysql.connector import errorcode
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-CONFIG_PATH = BASE_DIR / "config.json"
+# 让 config.json 在开发模式 + 打包模式都能正确定位
+try:
+    from paths import config_path
+    CONFIG_PATH = Path(config_path())
+except ImportError:
+    # 兜底：仍按旧路径找
+    CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.json"
 
 _config_cache = None
 

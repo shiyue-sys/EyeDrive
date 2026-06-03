@@ -5,8 +5,23 @@ EyeDrive 主入口（阶段 2 起）
   2. 显示登录窗口 -> 主窗口（侧边栏 + 多页面）
   3. 退出登录 -> 回到登录窗口
 """
+import os
 import sys
 import traceback
+
+# 让本目录始终在 sys.path 顶部（PyInstaller onefile 模式有时不会自动加）
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+# 启动早期：配置模型路径环境变量 + 拷贝默认 config（如果是首次启动 .exe）
+try:
+    from paths import setup_env, ensure_default_config
+    setup_env()
+    ensure_default_config()
+except Exception:
+    pass
+
 from PySide2.QtWidgets import QApplication, QMessageBox
 
 

@@ -31,8 +31,27 @@ matplotlib.rcParams["axes.unicode_minus"] = False
 from .base_page import BasePage
 from database import SessionDAO
 from ui_theme import (
-    MUTED, button_qss, card_qss, polish_table, fit_table_columns, title_qss,
+    BORDER, MUTED, SURFACE, TEXT,
+    button_qss, card_qss, polish_table, fit_table_columns, title_qss,
 )
+
+
+# matplotlib 全局深色主题（一次设置，所有图都生效）
+matplotlib.rcParams.update({
+    "figure.facecolor": SURFACE,
+    "axes.facecolor": SURFACE,
+    "axes.edgecolor": BORDER,
+    "axes.labelcolor": TEXT,
+    "axes.titlecolor": TEXT,
+    "xtick.color": MUTED,
+    "ytick.color": MUTED,
+    "grid.color": "#14243a",
+    "text.color": TEXT,
+    "legend.facecolor": "#0d1628",
+    "legend.edgecolor": BORDER,
+    "legend.labelcolor": TEXT,
+    "savefig.facecolor": SURFACE,
+})
 
 
 # =====================================================================
@@ -229,8 +248,9 @@ class HistoryPage(BasePage):
 
         if not self.sessions:
             ax = self.figure.add_subplot(111)
+            ax.set_facecolor(SURFACE)
             ax.text(0.5, 0.5, "暂无数据\n开始一次检测后，数据将在这里展示",
-                    ha="center", va="center", fontsize=14, color="#9ca3af",
+                    ha="center", va="center", fontsize=14, color=MUTED,
                     transform=ax.transAxes)
             ax.axis("off")
             self.canvas.draw()
@@ -320,7 +340,7 @@ class HistoryPage(BasePage):
             return
 
         try:
-            from utils.exporter import export_excel, export_pdf
+            from services.exporter import export_excel, export_pdf
             if fmt == "excel":
                 export_excel(self.sessions, self.user, path)
             else:

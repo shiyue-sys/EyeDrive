@@ -280,7 +280,7 @@ class AdminDashboardPage(BasePage):
             return
 
         try:
-            from utils.exporter import export_excel
+            from services.exporter import export_excel
             # 用一个虚拟 user_info 表示"全员"
             fake_user = {
                 "username": "[全部用户]",

@@ -49,7 +49,8 @@ class TopBar(QWidget):
         # 退出按钮
         self.logout_btn = QPushButton("退出登录")
         self.logout_btn.setCursor(Qt.PointingHandCursor)
-        self.logout_btn.setStyleSheet(outline_button_qss(DANGER, "#fef2f2"))
+        # hover 用很深的红底，避免在深色主题上闪白
+        self.logout_btn.setStyleSheet(outline_button_qss(DANGER, "#2a0712"))
         self.logout_btn.clicked.connect(self._on_logout)
         layout.addWidget(self.logout_btn)
 
