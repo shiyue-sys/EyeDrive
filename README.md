@@ -1,61 +1,61 @@
 # EyeDrive
 
-EyeDrive is a Windows desktop application for driver fatigue and distracted-driving detection. It uses a PySide2 interface, MySQL-backed user management, YOLOv5 object detection, and dlib facial landmark analysis to support real-time monitoring, detection history, profile management, administrator statistics, and report export.
+EyeDrive 是一款面向 Windows 桌面端的驾驶员疲劳与分心驾驶检测系统。项目基于 PySide2 构建图形界面，使用 MySQL 管理用户与检测记录，结合 YOLOv5 目标检测和 dlib 人脸关键点分析，实现实时检测、历史记录、个人资料、管理员统计和报表导出等功能。
 
-## Features
+## 功能特性
 
-- User login, registration, password change, and session management
-- Default administrator account initialization on first database setup
-- Real-time camera-based detection for fatigue and distracted-driving behaviors
-- Blink, yawn, nod, phone, drink, and smoke event counting
-- Personal detection history and profile management
-- Administrator user management, dashboard statistics, rankings, and all-user reports
-- Excel/PDF report export
-- Dark high-tech PySide2 UI theme
-- PyInstaller one-folder build and Inno Setup installer generation
+- 用户登录、注册、修改密码和会话管理
+- 首次初始化数据库时自动创建默认管理员账号
+- 基于摄像头的实时疲劳驾驶与分心行为检测
+- 支持眨眼、打哈欠、点头、使用手机、喝水、抽烟等事件统计
+- 支持个人检测历史、个人资料与头像管理
+- 支持管理员用户管理、数据看板、用户排行和全员报表
+- 支持 Excel/PDF 报表导出
+- 暗色高科技风格 PySide2 前端界面
+- 支持 PyInstaller 绿色版打包和 Inno Setup 安装包生成
 
-## Project Structure
+## 项目结构
 
 ```text
 EyeDrive/
-├── auth/                 # Login, registration, password, and session UI
-├── database/             # MySQL connection, initialization, and DAO layer
-├── models/               # YOLOv5 model definitions
-├── pages/                # Main application pages
-├── services/             # Shared services such as report export
-├── training/             # Model retraining helper scripts
-├── utils/                # YOLOv5 utility modules
-├── weights/              # Local model weights, ignored by Git
-├── widgets/              # Shared UI widgets
-├── build.bat             # PyInstaller build script
-├── build_installer.bat   # Inno Setup installer build script
-├── config.example.json   # Example configuration
-├── eyedrive.spec         # PyInstaller spec file
-├── installer.iss         # Inno Setup script
-├── main_app.py           # Application entry point
-└── ui_theme.py           # Shared UI theme
+├── auth/                 # 登录、注册、改密和会话相关界面
+├── database/             # MySQL 连接、数据库初始化和 DAO 数据访问层
+├── models/               # YOLOv5 模型结构文件
+├── pages/                # 主程序各功能页面
+├── services/             # 报表导出等共享服务
+├── training/             # 模型重新训练辅助脚本
+├── utils/                # YOLOv5 工具模块
+├── weights/              # 本地模型权重，默认不上传 Git
+├── widgets/              # 侧边栏、顶栏等共享组件
+├── build.bat             # PyInstaller 打包脚本
+├── build_installer.bat   # Inno Setup 安装包构建脚本
+├── config.example.json   # 配置文件模板
+├── eyedrive.spec         # PyInstaller 配置文件
+├── installer.iss         # Inno Setup 安装包脚本
+├── main_app.py           # 程序入口
+└── ui_theme.py           # 全局界面主题
 ```
 
-## Requirements
+## 运行环境
 
 - Windows 10/11
-- Python 3.8 environment
-- MySQL 8.0 or another reachable MySQL-compatible server
-- Camera device for real-time detection
-- Python dependencies used by the project, including PySide2, torch, OpenCV, dlib, mysql-connector-python, bcrypt, pandas, matplotlib, openpyxl, reportlab, and PyInstaller
+- Python 3.8 环境
+- MySQL 8.0，或一台可以连接的 MySQL 兼容数据库服务器
+- 用于实时检测的摄像头设备
+- 项目所需 Python 依赖，包括 PySide2、torch、OpenCV、dlib、mysql-connector-python、bcrypt、pandas、matplotlib、openpyxl、reportlab 和 PyInstaller 等
 
-The current project was developed with a Conda environment named `python3.8`.
+当前项目主要使用名为 `python3.8` 的 Conda 环境进行开发。
 
-## Configuration
+## 配置说明
 
-Copy the example config file and fill in your local database settings:
+首次运行前，复制配置模板并填写本机或服务器的数据库连接信息：
 
 ```powershell
 cd E:\SRPAPP\EyeDrive\EyeDrive
 copy config.example.json config.json
 ```
 
-Edit `config.json`:
+编辑 `config.json`：
 
 ```json
 {
@@ -70,9 +70,9 @@ Edit `config.json`:
 }
 ```
 
-The application creates the database tables automatically on first launch. The default administrator account is configured in `config.json`.
+程序首次启动时会自动创建数据库表。默认管理员账号也由 `config.json` 中的配置决定。
 
-## Run In Development
+## 开发环境运行
 
 ```powershell
 cd E:\SRPAPP\EyeDrive\EyeDrive
@@ -80,11 +80,11 @@ conda activate python3.8
 python main_app.py
 ```
 
-If the database cannot be reached, login, registration, history, profile, and administrator pages will not work correctly.
+如果无法连接数据库，登录、注册、历史记录、个人资料和管理员页面等功能将无法正常使用。
 
-## Build A Portable App
+## 打包绿色版程序
 
-Generate the PyInstaller one-folder build:
+使用 PyInstaller 生成 one-folder 绿色版：
 
 ```powershell
 cd E:\SRPAPP\EyeDrive\EyeDrive
@@ -92,7 +92,7 @@ conda activate python3.8
 .\build.bat
 ```
 
-Output:
+输出目录：
 
 ```text
 EyeDrive/dist/EyeDrive/
@@ -101,18 +101,18 @@ EyeDrive/dist/EyeDrive/
 └── _internal/
 ```
 
-To deploy the portable version, copy the whole `dist/EyeDrive/` folder to the target Windows computer.
+部署绿色版时，需要把整个 `dist/EyeDrive/` 文件夹复制到目标 Windows 电脑，不能只复制 `EyeDrive.exe`。
 
-## Build An Installer
+## 打包安装包
 
-Install Inno Setup 6 first. Then run:
+先安装 Inno Setup 6，然后运行：
 
 ```powershell
 cd E:\SRPAPP\EyeDrive\EyeDrive
 .\build_installer.bat
 ```
 
-Output:
+输出目录：
 
 ```text
 EyeDrive/installer/
@@ -121,11 +121,11 @@ EyeDrive/installer/
 └── EyeDrive_Setup-2.bin
 ```
 
-Send `EyeDrive_Setup.exe` and all generated `.bin` files together. The installer will not work if the `.bin` files are missing.
+由于程序体积较大，安装包可能会生成多个 `.bin` 分卷文件。交付给客户时，需要把 `EyeDrive_Setup.exe` 和所有生成的 `.bin` 文件放在一起发送，否则安装程序无法正常运行。
 
-## Files Not Stored In Git
+## 不上传 Git 的文件
 
-The repository intentionally ignores local secrets, generated files, and large artifacts, including:
+仓库会有意忽略本地配置、运行数据、构建产物和大模型文件，包括：
 
 - `EyeDrive/config.json`
 - `EyeDrive/avatars/`
@@ -135,17 +135,17 @@ The repository intentionally ignores local secrets, generated files, and large a
 - `EyeDrive/weights/*.pt`
 - `EyeDrive/weights/*.dat`
 
-Model weights should be distributed separately, such as through a release package, cloud drive, or another artifact storage method.
+模型权重建议通过安装包、发布附件、网盘或其他制品存储方式单独分发，不建议直接上传到 GitHub 源码仓库。
 
-## Git Workflow
+## Git 提交流程
 
-Typical update workflow:
+常用提交流程：
 
 ```powershell
 git status
 git add .
-git commit -m "Describe the change"
+git commit -m "说明这次修改"
 git push
 ```
 
-The current UI and packaging improvements are developed on the `ui-polish` branch.
+当前界面美化和打包相关改动位于 `ui-polish` 分支。
